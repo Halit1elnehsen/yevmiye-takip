@@ -225,7 +225,7 @@ class _DailyTrackingScreenState extends State<DailyTrackingScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 '$count / ${activeWorkers.length} ${context.watch<LocalizationProvider>().translate('person')}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -247,10 +247,10 @@ class _DailyTrackingScreenState extends State<DailyTrackingScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 currencyFormatter.format(total),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
-                                  color: AppTheme.primary,
+                                  color: AppTheme.accent,
                                 ),
                               ),
                             ],

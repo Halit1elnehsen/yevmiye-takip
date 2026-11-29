@@ -2,6 +2,7 @@ import 'package:alarm/alarm.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:yevmiye_takip/providers/localization_provider.dart';
+import 'package:yevmiye_takip/theme/app_theme.dart';
 
 class RingingScreen extends StatefulWidget {
   final AlarmSettings alarmSettings;
@@ -62,7 +63,7 @@ class _RingingScreenState extends State<RingingScreen>
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: const Color(0xFF101512),
+        backgroundColor: const Color(0xFF090A0A),
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => Center(
@@ -80,19 +81,17 @@ class _RingingScreenState extends State<RingingScreen>
                           width: 104,
                           height: 104,
                           decoration: BoxDecoration(
-                            color:
-                                const Color(0xFFC65A2E).withValues(alpha: 0.16),
+                            color: AppTheme.darkAccent.withValues(alpha: 0.16),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: const Color(0xFFC65A2E)
-                                  .withValues(alpha: 0.5),
+                              color: AppTheme.darkAccent.withValues(alpha: 0.5),
                               width: 1.5,
                             ),
                           ),
                           child: const Icon(
                             Icons.alarm_rounded,
                             size: 48,
-                            color: Color(0xFFF08B5D),
+                            color: AppTheme.darkAccent,
                           ),
                         ),
                       ),
@@ -150,9 +149,10 @@ class _RingingScreenState extends State<RingingScreen>
                             ),
                           ),
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFC65A2E),
+                            backgroundColor: AppTheme.darkAccent,
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: const Color(0xFF74422F),
+                            disabledBackgroundColor:
+                                AppTheme.darkAccent.withValues(alpha: 0.5),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
@@ -169,7 +169,7 @@ class _RingingScreenState extends State<RingingScreen>
                           label: Text(localization.translate('snooze_alarm')),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: colorScheme.onSurface,
-                            side: const BorderSide(color: Color(0xFF47534A)),
+                            side: BorderSide(color: AppTheme.border),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),

@@ -45,7 +45,7 @@ class DailyRecordTile extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 19,
-                  backgroundColor: const Color(0xFFEAE5DA),
+                  backgroundColor: AppTheme.surface,
                   foregroundColor: AppTheme.secondary,
                   child: Text(
                     worker.name.trim().isNotEmpty
@@ -84,10 +84,10 @@ class DailyRecordTile extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   formatter.format(worker.dailyWage),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.primary,
+                    color: AppTheme.accent,
                   ),
                 ),
               ],

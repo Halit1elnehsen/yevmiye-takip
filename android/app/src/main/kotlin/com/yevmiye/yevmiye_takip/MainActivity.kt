@@ -18,6 +18,45 @@ class MainActivity: FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.yevmiye/weekly_alarms").setMethodCallHandler { call, result ->
+            val preferences = getSharedPreferences("yevmiye_recurring_alarms", MODE_PRIVATE)
+            val parentId = call.argument<Int>("parentId")
+            when (call.method) {
+                "setWeeklyAlarm" -> {
+                    val systemId = call.argument<Int>("systemId")
+                    val days = call.argument<List<Int>>("days")
+                    if (parentId == null || systemId == null || days.isNullOrEmpty()) {
+                        result.error("INVALID_ARGUMENT", "Weekly alarm details are incomplete", null)
+                    } else {
+                        preferences.edit()
+                            .putString("days_$parentId", days.distinct().sorted().joinToString(","))
+                            .putInt("current_$parentId", systemId)
+                            .putInt("parent_for_$systemId", parentId)
+                            .commit()
+                        result.success(true)
+                    }
+                }
+                "getWeeklyAlarmSystemId" -> {
+                    result.success(if (parentId == null) null else preferences.getInt("current_$parentId", -1).takeIf { it >= 0 })
+                }
+                "clearWeeklyAlarm" -> {
+                    if (parentId == null) {
+                        result.success(null)
+                    } else {
+                        val systemId = preferences.getInt("current_$parentId", -1)
+                        val ringingId = preferences.getInt("last_ringing_$parentId", -1)
+                        preferences.edit()
+                            .remove("days_$parentId")
+                            .remove("current_$parentId")
+                            .remove("last_ringing_$parentId")
+                            .remove("parent_for_$systemId")
+                            .commit()
+                        result.success(listOf(systemId, ringingId).filter { it >= 0 })
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.yevmiye/alarm_permissions").setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasFullScreenIntentPermission" -> {

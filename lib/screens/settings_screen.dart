@@ -42,13 +42,13 @@ class SettingsScreen extends StatelessWidget {
             child: SwitchListTile.adaptive(
               secondary: Icon(
                 settings.darkModeEnabled ? Icons.dark_mode : Icons.light_mode,
-                color: AppTheme.primary,
+                color: AppTheme.accent,
               ),
               title: Text(localization.translate('dark_mode')),
               subtitle: Text(localization.translate('dark_mode_desc')),
               value: settings.darkModeEnabled,
               onChanged: settings.setDarkModeEnabled,
-              activeColor: AppTheme.primary,
+              activeColor: AppTheme.accent,
             ),
           ),
           const SizedBox(height: 16),
@@ -74,7 +74,7 @@ class SettingsScreen extends StatelessWidget {
       title: Text(localization.translate(label)),
       value: code,
       groupValue: localization.currentLanguage,
-      activeColor: AppTheme.primary,
+      activeColor: AppTheme.accent,
       onChanged: (value) {
         if (value != null) _changeLanguage(context, localization, value);
       },
@@ -101,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.only(left: 8, bottom: 12),
       child: Row(
         children: [
-          Icon(icon, color: AppTheme.primary, size: 20),
+          Icon(icon, color: AppTheme.accent, size: 20),
           const SizedBox(width: 8),
           Text(
             title,

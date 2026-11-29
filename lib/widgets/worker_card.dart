@@ -49,7 +49,7 @@ class WorkerCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: const Color(0xFFEAE5DA),
+                    backgroundColor: AppTheme.surface,
                     foregroundColor: AppTheme.secondary,
                     child: Text(
                       _initials(worker.name),
@@ -65,7 +65,7 @@ class WorkerCard extends StatelessWidget {
                           worker.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -135,8 +135,8 @@ class WorkerCard extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           formatter.format(worker.dailyWage),
-                          style: const TextStyle(
-                            color: AppTheme.primary,
+                          style: TextStyle(
+                            color: AppTheme.accent,
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
@@ -150,7 +150,7 @@ class WorkerCard extends StatelessWidget {
                     icon: const Icon(Icons.edit_outlined, size: 20),
                     style: IconButton.styleFrom(
                       foregroundColor: AppTheme.textLight,
-                      backgroundColor: const Color(0xFFF4F1EA),
+                      backgroundColor: AppTheme.surface,
                       minimumSize: const Size(44, 44),
                     ),
                   ),

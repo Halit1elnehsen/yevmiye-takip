@@ -112,9 +112,9 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
         actions: [
           IconButton(
             tooltip: locProv.translate('save'),
-            icon: const Icon(
+            icon: Icon(
               Icons.check_rounded,
-              color: AppTheme.primary,
+              color: AppTheme.accent,
               size: 28,
             ),
             onPressed: _saveAlarm,
@@ -179,7 +179,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                                       ? FontWeight.bold
                                       : FontWeight.normal,
                                   color: isSelected
-                                      ? AppTheme.primary
+                                      ? AppTheme.accent
                                       : AppTheme.textMuted,
                                 ),
                               ),
@@ -223,7 +223,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                                       ? FontWeight.bold
                                       : FontWeight.normal,
                                   color: isSelected
-                                      ? AppTheme.primary
+                                      ? AppTheme.accent
                                       : AppTheme.textMuted,
                                 ),
                               ),
@@ -288,7 +288,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                         child: CircleAvatar(
                           radius: 20,
                           backgroundColor: _repeatDays[index]
-                              ? AppTheme.primary
+                              ? AppTheme.accent
                               : AppTheme.surface,
                           child: Text(
                             dayNames[index],
@@ -320,7 +320,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                       _ringtonePath != null
                           ? _ringtoneName
                           : locProv.translate('default_sound'),
-                      style: const TextStyle(color: AppTheme.primary),
+                      style: TextStyle(color: AppTheme.accent),
                     ),
                     trailing: Icon(
                       Icons.library_music,
@@ -340,7 +340,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                       ),
                     ),
                     value: _vibrate,
-                    activeColor: AppTheme.primary,
+                    activeColor: AppTheme.accent,
                     onChanged: (val) {
                       setState(() => _vibrate = val);
                     },
@@ -432,7 +432,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
           foregroundColor: selected ? Colors.white : AppTheme.textMuted,
-          backgroundColor: selected ? AppTheme.primary : AppTheme.surface,
+          backgroundColor: selected ? AppTheme.accent : AppTheme.surface,
           side: BorderSide.none,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

@@ -6,6 +6,7 @@ import 'package:yevmiye_takip/theme/app_theme.dart';
 import 'package:yevmiye_takip/screens/home_screen.dart';
 
 import 'dart:async';
+import 'package:yevmiye_takip/screens/startup_screen.dart';
 import 'package:alarm/alarm.dart';
 import 'package:yevmiye_takip/screens/ringing_screen.dart';
 import 'package:yevmiye_takip/providers/alarm_provider.dart';
@@ -23,11 +24,15 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
       GlobalKey<NavigatorState>();
   StreamSubscription<AlarmSettings>? ringSubscription;
   final Set<int> _openedRingingIds = {};
+  bool _showStartupScreen = true;
 
   @override
   void initState() {
     super.initState();
     ringSubscription = Alarm.ringStream.stream.listen(_handleRingingAlarm);
+    Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _showStartupScreen = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       for (final ringing in Alarm.ringing.value.alarms) {
         await _handleRingingAlarm(ringing);
@@ -81,7 +86,7 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
           darkTheme: AppTheme.darkTheme,
           themeMode:
               settingsProv.darkModeEnabled ? ThemeMode.dark : ThemeMode.light,
-          home: const HomeScreen(),
+          home: _showStartupScreen ? const StartupScreen() : const HomeScreen(),
           locale: Locale(localeProv.currentLanguage),
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,

@@ -83,7 +83,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
             MaterialPageRoute(builder: (context) => const AddAlarmScreen()),
           );
         },
-        backgroundColor: AppTheme.primary,
+        backgroundColor: AppTheme.accent,
         foregroundColor: Colors.white,
         child: const Icon(Icons.add, size: 32),
       ),
@@ -255,7 +255,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
               Switch(
                 value: alarm.isActive,
                 activeColor: Colors.white,
-                activeTrackColor: AppTheme.primary,
+                activeTrackColor: AppTheme.accent,
                 inactiveThumbColor: AppTheme.textMuted,
                 inactiveTrackColor: AppTheme.border,
                 onChanged: (value) async {
