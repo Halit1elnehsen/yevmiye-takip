@@ -383,15 +383,10 @@ class DatabaseHelper {
     );
   }
 
-  /// Removes wage and attendance history before today while keeping the
-  /// current day's entries and all worker details intact.
-  Future<int> deleteDailyRecordsBefore(String date) async {
+  /// Removes all wage and attendance history while keeping worker details.
+  Future<int> deleteAllDailyRecords() async {
     final db = await instance.database;
-    return db.delete(
-      'daily_records',
-      where: 'date < ?',
-      whereArgs: [date],
-    );
+    return db.delete('daily_records');
   }
 
   // Tüm işçileri tam gün olarak işaretle - her işçi için insertDailyRecord çağırarak upsert yapar

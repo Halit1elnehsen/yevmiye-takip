@@ -189,13 +189,12 @@ class LocalizationProvider with ChangeNotifier {
       'earnings': 'Kazanç:',
       'total_work': 'Toplam Çalışma:',
       'reset_wages': 'Yevmiye Sıfırla',
-      'reset_past_wages_title': 'Geçmiş yevmiyeler sıfırlansın mı?',
-      'reset_past_wages_message':
-          'Bugünden önceki tüm yevmiye kayıtları silinecek. İşçiler ve bugünün kayıtları korunacak. Bu işlem geri alınamaz.',
-      'reset_past_wages_action': 'Geçmişi Sıfırla',
-      'past_wages_reset':
-          'Geçmiş yevmiyeler sıfırlandı. Bugünkü kayıtlar korundu.',
-      'past_wages_reset_error': 'Kayıtlar sıfırlanamadı. Tekrar deneyin.',
+      'reset_all_wages_title': 'Tüm yevmiyeler sıfırlansın mı?',
+      'reset_all_wages_message':
+          'Bugün dahil tüm yevmiye kayıtları silinecek. İşçi bilgileri korunacak. Bu işlem geri alınamaz.',
+      'reset_all_wages_action': 'Tümünü Sıfırla',
+      'all_wages_reset': 'Bugün dahil tüm yevmiye kayıtları sıfırlandı.',
+      'all_wages_reset_error': 'Yevmiyeler sıfırlanamadı. Tekrar deneyin.',
       'wage_label': 'Günlük Ücret',
       'wage_button': 'Yevmiye',
       'enter_label': 'Etiket girin',
@@ -326,13 +325,12 @@ class LocalizationProvider with ChangeNotifier {
       'earnings': 'Earnings:',
       'total_work': 'Total Work:',
       'reset_wages': 'Reset wages',
-      'reset_past_wages_title': 'Reset past wages?',
-      'reset_past_wages_message':
-          'All wage records before today will be deleted. Workers and today’s records will be kept. This cannot be undone.',
-      'reset_past_wages_action': 'Reset history',
-      'past_wages_reset':
-          'Past wage records were reset. Today’s records were kept.',
-      'past_wages_reset_error': 'Could not reset records. Please try again.',
+      'reset_all_wages_title': 'Reset all wage records?',
+      'reset_all_wages_message':
+          'All wage records, including today’s, will be deleted. Worker details will be kept. This cannot be undone.',
+      'reset_all_wages_action': 'Reset all',
+      'all_wages_reset': 'All wage records, including today’s, were reset.',
+      'all_wages_reset_error': 'Could not reset wages. Please try again.',
       'wage_label': 'Daily Wage',
       'wage_button': 'Wage',
       'enter_label': 'Enter label',
@@ -465,12 +463,12 @@ class LocalizationProvider with ChangeNotifier {
       'earnings': 'الأرباح:',
       'total_work': 'إجمالي العمل:',
       'reset_wages': 'تصفير الأجور',
-      'reset_past_wages_title': 'هل تريد تصفير الأجور السابقة؟',
-      'reset_past_wages_message':
-          'سيتم حذف سجلات الأجور السابقة لليوم. ستبقى بيانات العمال وسجلات اليوم محفوظة. لا يمكن التراجع عن هذا الإجراء.',
-      'reset_past_wages_action': 'تصفير السجلات',
-      'past_wages_reset': 'تم تصفير السجلات السابقة مع الحفاظ على سجلات اليوم.',
-      'past_wages_reset_error': 'تعذر تصفير السجلات. حاول مرة أخرى.',
+      'reset_all_wages_title': 'هل تريد تصفير جميع سجلات الأجور؟',
+      'reset_all_wages_message':
+          'سيتم حذف جميع سجلات الأجور، بما فيها سجلات اليوم. ستبقى بيانات العمال محفوظة. لا يمكن التراجع عن هذا الإجراء.',
+      'reset_all_wages_action': 'تصفير الكل',
+      'all_wages_reset': 'تم تصفير جميع سجلات الأجور، بما فيها سجلات اليوم.',
+      'all_wages_reset_error': 'تعذر تصفير الأجور. حاول مرة أخرى.',
       'wage_label': 'الأجر اليومي',
       'wage_button': 'يومية',
       'enter_label': 'أدخل التسمية',

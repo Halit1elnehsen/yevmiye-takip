@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           if (_currentIndex == 0)
             TextButton.icon(
-              onPressed: _isResettingWages ? null : _confirmResetPastWages,
+              onPressed: _isResettingWages ? null : _confirmResetAllWages,
               icon: _isResettingWages
                   ? const SizedBox.square(
                       dimension: 17,
@@ -412,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _confirmResetPastWages() async {
+  Future<void> _confirmResetAllWages() async {
     final localization =
         Provider.of<LocalizationProvider>(context, listen: false);
     final confirmed = await showDialog<bool>(
@@ -420,8 +420,8 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         icon: Icon(Icons.warning_amber_rounded, color: AppTheme.danger),
-        title: Text(localization.translate('reset_past_wages_title')),
-        content: Text(localization.translate('reset_past_wages_message')),
+        title: Text(localization.translate('reset_all_wages_title')),
+        content: Text(localization.translate('reset_all_wages_message')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -430,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> {
           FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             icon: const Icon(Icons.restart_alt_rounded, size: 18),
-            label: Text(localization.translate('reset_past_wages_action')),
+            label: Text(localization.translate('reset_all_wages_action')),
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.danger,
               foregroundColor:
@@ -449,8 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
     setState(() => _isResettingWages = true);
     try {
-      final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-      await recordProvider.resetPastWages(today);
+      await recordProvider.resetAllWages();
       final query = _searchController.text.trim();
       if (query.isEmpty) {
         await workerProvider.loadWorkers();
@@ -459,13 +458,13 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(localization.translate('past_wages_reset'))),
+        SnackBar(content: Text(localization.translate('all_wages_reset'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(localization.translate('past_wages_reset_error')),
+          content: Text(localization.translate('all_wages_reset_error')),
         ),
       );
     } finally {

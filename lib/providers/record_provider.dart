@@ -122,9 +122,8 @@ class RecordProvider extends ChangeNotifier {
     }
   }
 
-  Future<int> resetPastWages(String todayDate) async {
-    final deletedCount =
-        await DatabaseHelper.instance.deleteDailyRecordsBefore(todayDate);
+  Future<int> resetAllWages() async {
+    final deletedCount = await DatabaseHelper.instance.deleteAllDailyRecords();
     if (_currentDate.isNotEmpty) {
       await loadRecordsByDate(_currentDate);
     } else {
