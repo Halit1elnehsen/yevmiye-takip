@@ -96,15 +96,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       dimension: 17,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(Icons.history_toggle_off_rounded,
-                      size: 18, color: AppTheme.danger),
+                  : const Text('🧹', style: TextStyle(fontSize: 17)),
               label: Text(
                 context.watch<LocalizationProvider>().translate('reset_wages'),
                 style: TextStyle(
                   color: AppTheme.danger,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.danger,
+                backgroundColor: AppTheme.danger.withValues(alpha: 0.13),
+                minimumSize: const Size(44, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 11),
+                shape: const StadiumBorder(),
               ),
             ),
           IconButton(
