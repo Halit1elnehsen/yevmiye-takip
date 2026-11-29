@@ -24,6 +24,8 @@ class AppTheme {
       _darkMode ? const Color(0xFF151515) : const Color(0xFFFFFEFA);
   static Color get surface =>
       _darkMode ? const Color(0xFF222222) : const Color(0xFFEAE5DA);
+  static Color get metricSurface =>
+      _darkMode ? const Color(0xFF252525) : const Color(0xFFF4F1EA);
   static Color get textLight =>
       _darkMode ? const Color(0xFFF7F5F0) : const Color(0xFF262A27);
   static Color get textMuted =>

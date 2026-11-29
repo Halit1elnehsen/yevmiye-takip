@@ -122,6 +122,18 @@ class RecordProvider extends ChangeNotifier {
     }
   }
 
+  Future<int> resetPastWages(String todayDate) async {
+    final deletedCount =
+        await DatabaseHelper.instance.deleteDailyRecordsBefore(todayDate);
+    if (_currentDate.isNotEmpty) {
+      await loadRecordsByDate(_currentDate);
+    } else {
+      _dailyRecords.clear();
+      notifyListeners();
+    }
+    return deletedCount;
+  }
+
   // Rapor verisi yükleyici - tarih aralığına göre kayıtları getir
   Future<List<DailyRecord>> getRecordsByDateRange(
       String start, String end) async {

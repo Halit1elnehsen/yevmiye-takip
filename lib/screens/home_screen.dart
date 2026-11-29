@@ -24,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  bool _isResettingWages = false;
   final TextEditingController _searchController = TextEditingController();
   final String _todayDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
@@ -87,6 +88,25 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(titles[_currentIndex]),
         titleSpacing: 20,
         actions: [
+          if (_currentIndex == 0)
+            TextButton.icon(
+              onPressed: _isResettingWages ? null : _confirmResetPastWages,
+              icon: _isResettingWages
+                  ? const SizedBox.square(
+                      dimension: 17,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(Icons.history_toggle_off_rounded,
+                      size: 18, color: AppTheme.danger),
+              label: Text(
+                context.watch<LocalizationProvider>().translate('reset_wages'),
+                style: TextStyle(
+                  color: AppTheme.danger,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.tune_rounded),
             onPressed: () {
@@ -384,6 +404,67 @@ class _HomeScreenState extends State<HomeScreen> {
     ).then((_) {
       Provider.of<WorkerProvider>(context, listen: false).loadWorkers();
     });
+  }
+
+  Future<void> _confirmResetPastWages() async {
+    final localization =
+        Provider.of<LocalizationProvider>(context, listen: false);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        icon: Icon(Icons.warning_amber_rounded, color: AppTheme.danger),
+        title: Text(localization.translate('reset_past_wages_title')),
+        content: Text(localization.translate('reset_past_wages_message')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(localization.translate('cancel')),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.restart_alt_rounded, size: 18),
+            label: Text(localization.translate('reset_past_wages_action')),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTheme.danger,
+              foregroundColor:
+                  Theme.of(dialogContext).brightness == Brightness.dark
+                      ? const Color(0xFF090A0A)
+                      : Colors.white,
+              minimumSize: const Size(48, 48),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final recordProvider = Provider.of<RecordProvider>(context, listen: false);
+    final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
+    setState(() => _isResettingWages = true);
+    try {
+      final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+      await recordProvider.resetPastWages(today);
+      final query = _searchController.text.trim();
+      if (query.isEmpty) {
+        await workerProvider.loadWorkers();
+      } else {
+        await workerProvider.searchWorkers(query);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localization.translate('past_wages_reset'))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(localization.translate('past_wages_reset_error')),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isResettingWages = false);
+    }
   }
 
   // ================= DIALOGS =================

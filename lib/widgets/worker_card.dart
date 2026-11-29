@@ -95,7 +95,7 @@ class WorkerCard extends StatelessWidget {
                   vertical: 11,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4F1EA),
+                  color: AppTheme.metricSurface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
