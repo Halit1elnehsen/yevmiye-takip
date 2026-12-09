@@ -90,6 +90,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
   Future<void> _pickMusicNative() async {
     try {
       final Map<dynamic, dynamic>? result = await platform.invokeMethod('pickMusic');
+      if (!mounted) return;
       if (result != null) {
         setState(() {
           _myRingtone = {
@@ -99,13 +100,12 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
           };
         });
       }
-    } on PlatformException catch (e) {
-      if (mounted) {
-        final locProv = Provider.of<LocalizationProvider>(context, listen: false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(locProv.translate('file_error'))),
-        );
-      }
+    } on PlatformException {
+      if (!mounted) return;
+      final locProv = Provider.of<LocalizationProvider>(context, listen: false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(locProv.translate('file_error'))),
+      );
     }
   }
 
@@ -115,6 +115,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
         type: FileType.audio,
         allowMultiple: false,
       );
+      if (!mounted) return;
 
       if (result != null && result.files.single.path != null) {
         final path = result.files.single.path!;
@@ -125,12 +126,11 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
         });
       }
     } catch (e) {
-      if (mounted) {
-        final locProv = Provider.of<LocalizationProvider>(context, listen: false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(locProv.translate('file_error'))),
-        );
-      }
+      if (!mounted) return;
+      final locProv = Provider.of<LocalizationProvider>(context, listen: false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(locProv.translate('file_error'))),
+      );
     }
   }
 

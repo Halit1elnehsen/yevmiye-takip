@@ -10,8 +10,6 @@ import android.os.Looper
 import com.gdelataillade.alarm.alarm.AlarmReceiver
 import com.gdelataillade.alarm.models.AlarmSettings
 import io.flutter.Log
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 /**
  * Persists an alarm and arms the platform to deliver it.
@@ -68,7 +66,6 @@ object AlarmScheduler {
 
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("id", alarm.id)
-            putExtra("alarmSettings", Json.encodeToString(alarm))
         }
 
         val armed = if (delayInMillis <= IMMEDIATE_THRESHOLD_MILLIS) {

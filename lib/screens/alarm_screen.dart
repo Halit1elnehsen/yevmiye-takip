@@ -149,8 +149,16 @@ class _AlarmScreenState extends State<AlarmScreen> {
         color: Colors.red,
         child: const Icon(Icons.delete, color: Colors.white),
       ),
-      onDismissed: (direction) {
-        prov.deleteAlarm(alarm.id!);
+      confirmDismiss: (direction) async {
+        if (alarm.id == null) return false;
+        final messenger = ScaffoldMessenger.of(context);
+        final ok = await prov.deleteAlarm(alarm.id!);
+        if (!ok && context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(locProv.translate('operation_failed'))),
+          );
+        }
+        return ok;
       },
       child: GestureDetector(
         onTap: () {

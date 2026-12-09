@@ -1,24 +1,16 @@
+import 'package:alarm/alarm.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:yevmiye_takip/app.dart';
-import 'package:yevmiye_takip/providers/worker_provider.dart';
-import 'package:yevmiye_takip/providers/record_provider.dart';
-import 'package:yevmiye_takip/providers/settings_provider.dart';
 import 'package:yevmiye_takip/providers/alarm_provider.dart';
 import 'package:yevmiye_takip/providers/localization_provider.dart';
-import 'package:alarm/alarm.dart';
-// Web platformunda sqflite_common_ffi_web kullanılması gerekiyor
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:yevmiye_takip/providers/record_provider.dart';
+import 'package:yevmiye_takip/providers/settings_provider.dart';
+import 'package:yevmiye_takip/providers/worker_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Web platformu için veritabanı factory'sini ayarla
-  if (kIsWeb) {
-    databaseFactory = databaseFactoryFfiWeb;
-  }
 
   // Alarm sistemini başlat (sadece mobilde çalışır)
   if (!kIsWeb) {

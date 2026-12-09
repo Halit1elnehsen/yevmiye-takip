@@ -28,7 +28,6 @@ import com.gdelataillade.alarm.services.NotificationHandler
 import com.gdelataillade.alarm.services.WarningNotificationState
 import com.gdelataillade.alarm.services.SnoozeCoordinator
 import io.flutter.Log
-import kotlinx.serialization.json.Json
 
 class AlarmService : Service() {
     companion object {
@@ -129,20 +128,16 @@ class AlarmService : Service() {
         // stopped alarms never overwrite the id of the currently ringing
         // alarm, which onTaskRemoved relies on.
         val id = intent.getIntExtra("id", 0)
-
-        val alarmSettingsJson = intent.getStringExtra("alarmSettings")
-        if (alarmSettingsJson == null) {
-            Log.e(TAG, "Intent is missing AlarmSettings.")
+        if (id == 0) {
+            Log.e(TAG, "Intent is missing valid alarm id.")
             fulfillForegroundObligation()
             stopSelfIfIdle()
             return START_NOT_STICKY
         }
 
-        val alarmSettings: AlarmSettings
-        try {
-            alarmSettings = Json.decodeFromString<AlarmSettings>(alarmSettingsJson)
-        } catch (e: Exception) {
-            Log.e(TAG, "Cannot parse AlarmSettings from Intent.", e)
+        val alarmSettings = alarmStorage?.getSavedAlarms()?.firstOrNull { it.id == id }
+        if (alarmSettings == null) {
+            Log.e(TAG, "No stored AlarmSettings found for id: $id")
             fulfillForegroundObligation()
             stopSelfIfIdle()
             return START_NOT_STICKY

@@ -1,0 +1,10 @@
+# Copy this file to android/key.properties (never commit android/key.properties or *.jks)
+# Alternatively, supply env vars:
+#   YEVMIYE_KEYSTORE_PATH
+#   YEVMIYE_KEYSTORE_PASSWORD
+#   YEVMIYE_KEY_ALIAS
+#   YEVMIYE_KEY_PASSWORD
+storeFile=/absolute/path/to/yevmiye-release.jks
+storePassword=CHANGE_ME
+keyAlias=yevmiye
+keyPassword=CHANGE_ME

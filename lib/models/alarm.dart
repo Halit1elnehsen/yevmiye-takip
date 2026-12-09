@@ -39,24 +39,26 @@ class Alarm {
   }
 
   factory Alarm.fromMap(Map<String, dynamic> map) {
+    final parsedDays = (map['repeat_days']?.toString() ?? '')
+        .split(',')
+        .map((day) => int.tryParse(day.trim()))
+        .whereType<int>()
+        .where((day) => day >= DateTime.monday && day <= DateTime.sunday)
+        .toSet()
+        .toList()
+      ..sort();
+
     return Alarm(
-      id: map['id'],
-      hour: map['hour'],
-      minute: map['minute'],
-      isActive: map['is_active'] == 1,
-      label: map['label'] ?? '',
-      ringtonePath: map['ringtone_path'],
-      repeatDays: (map['repeat_days'] as String? ?? '')
-          .split(',')
-          .where((day) => day.isNotEmpty)
-          .map(int.parse)
-          .where((day) => day >= DateTime.monday && day <= DateTime.sunday)
-          .toSet()
-          .toList()
-        ..sort(),
-      vibrate: (map['vibrate'] as int? ?? 1) == 1,
-      systemAlarmId: map['system_alarm_id'] as int?,
-      createdAt: map['created_at'],
+      id: (map['id'] as num?)?.toInt(),
+      hour: ((map['hour'] as num?)?.toInt() ?? 0).clamp(0, 23),
+      minute: ((map['minute'] as num?)?.toInt() ?? 0).clamp(0, 59),
+      isActive: (map['is_active'] as num?)?.toInt() == 1,
+      label: map['label']?.toString() ?? '',
+      ringtonePath: map['ringtone_path']?.toString(),
+      repeatDays: parsedDays,
+      vibrate: ((map['vibrate'] as num?)?.toInt() ?? 1) == 1,
+      systemAlarmId: (map['system_alarm_id'] as num?)?.toInt(),
+      createdAt: map['created_at']?.toString() ?? '',
     );
   }
 

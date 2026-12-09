@@ -264,15 +264,22 @@ class AlarmProvider with ChangeNotifier {
     );
   }
 
-  Future<void> deleteAlarm(int id) async {
-    final matching = _alarms.where((item) => item.id == id);
-    final alarm = matching.isEmpty ? null : matching.first;
-    await DatabaseHelper.instance.deleteAlarm(id);
-    if (!kIsWeb && alarm != null) {
-      await _stopNativeAlarms(alarm);
+  Future<bool> deleteAlarm(int id) async {
+    try {
+      final matching = _alarms.where((item) => item.id == id);
+      final alarm = matching.isEmpty ? null : matching.first;
+      final deleted = await DatabaseHelper.instance.deleteAlarm(id);
+      if (deleted <= 0) return false;
+      if (!kIsWeb && alarm != null) {
+        await _stopNativeAlarms(alarm);
+      }
+      _alarms = List.from(_alarms)..removeWhere((item) => item.id == id);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('Alarm delete error: $e');
+      return false;
     }
-    _alarms = List.from(_alarms)..removeWhere((item) => item.id == id);
-    notifyListeners();
   }
 
   Future<void> _schedule(

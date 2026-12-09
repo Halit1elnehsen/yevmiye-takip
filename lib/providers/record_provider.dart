@@ -52,7 +52,7 @@ class RecordProvider extends ChangeNotifier {
   }
 
   // İşçinin günlük durumunu güncelle
-  Future<void> updateRecordStatus(
+  Future<bool> updateRecordStatus(
     Worker worker,
     WorkStatus status, {
     String? date,
@@ -77,20 +77,23 @@ class RecordProvider extends ChangeNotifier {
         _dailyRecords[worker.id!] = record;
       }
       notifyListeners();
+      return true;
     } catch (e) {
       debugPrint('Record update error: $e');
+      return false;
     }
   }
 
   // Kalan (kaydı girilmemiş) işçileri tam gün olarak işaretle
-  Future<void> markAllAsCompleted(List<Worker> workers) async {
+  Future<bool> markAllAsCompleted(List<Worker> workers) async {
     try {
       // Sadece henüz kaydı olmayan işçileri filtrele
       final workersToMark =
           workers.where((w) => !_dailyRecords.containsKey(w.id)).toList();
 
-      if (workersToMark.isEmpty)
-        return; // Zaten herkesin kaydı varsa işlem yapma
+      if (workersToMark.isEmpty) {
+        return true; // Zaten herkesin kaydı varsa işlem yapma
+      }
 
       await DatabaseHelper.instance
           .markAllCompleted(_currentDate, workersToMark);
@@ -104,21 +107,25 @@ class RecordProvider extends ChangeNotifier {
         );
       }
       notifyListeners();
+      return true;
     } catch (e) {
       debugPrint('Mark all completed error: $e');
+      return false;
     }
   }
 
   // Tümünü işaretle geri al
-  Future<void> undoMarkAll(List<Worker> workers) async {
+  Future<bool> undoMarkAll(List<Worker> workers) async {
     try {
       await DatabaseHelper.instance.undoMarkAll(_currentDate, workers);
       for (var worker in workers) {
         _dailyRecords.remove(worker.id!);
       }
       notifyListeners();
+      return true;
     } catch (e) {
       debugPrint('Undo mark all error: $e');
+      return false;
     }
   }
 

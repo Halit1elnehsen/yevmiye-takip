@@ -37,15 +37,17 @@ class Worker {
 
   factory Worker.fromMap(Map<String, dynamic> map) {
     return Worker(
-      id: map['id'] as int?,
-      name: map['name'] as String,
-      phone: map['phone'] as String?,
-      dailyWage: (map['daily_wage'] as num).toDouble(),
-      isActive: (map['is_active'] as int) == 1,
+      id: (map['id'] as num?)?.toInt(),
+      name: map['name']?.toString() ?? '',
+      phone: map['phone']?.toString(),
+      dailyWage: (map['daily_wage'] as num?)?.toDouble() ?? 0.0,
+      isActive: (map['is_active'] as num?)?.toInt() != 0,
       totalDays: (map['total_days'] as num?)?.toDouble() ?? 0.0,
       totalEarnings: (map['total_earnings'] as num?)?.toDouble() ?? 0.0,
-      createdAt: DateTime.parse(map['created_at'] as String),
-      updatedAt: DateTime.parse(map['updated_at'] as String),
+      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(map['updated_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

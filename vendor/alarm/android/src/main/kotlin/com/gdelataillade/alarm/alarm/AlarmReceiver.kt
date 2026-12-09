@@ -10,8 +10,6 @@ import com.gdelataillade.alarm.services.AlarmScheduler
 import com.gdelataillade.alarm.services.AlarmStorage
 import com.gdelataillade.alarm.services.NotificationHandler
 import com.gdelataillade.alarm.services.SnoozeCoordinator
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import java.security.SecureRandom
 import java.util.Calendar
 import java.util.Date
@@ -31,17 +29,28 @@ class AlarmReceiver : BroadcastReceiver() {
         // Stop alarm from the notification stop button or notification dismissal.
         if (intent.action == ACTION_ALARM_STOP) {
             val id = intent.getIntExtra("id", 0)
+            if (id == 0) {
+                Log.w(TAG, "Ignoring stop command with invalid alarm id 0.")
+                return
+            }
             Log.d(TAG, "Received stop alarm command from notification, id: $id")
 
             val service = AlarmService.instance
             if (service != null) {
                 service.handleStopAlarmCommand(id)
-            } else if (id != 0) {
+            } else {
+                val storage = AlarmStorage(context)
+                val isKnownAlarm = storage.getSavedAlarms().any { it.id == id } ||
+                    AlarmService.ringingAlarmIds.contains(id)
+                if (!isKnownAlarm) {
+                    Log.w(TAG, "Ignoring stop command for unknown alarm id: $id")
+                    return
+                }
                 // The service is not running anymore (e.g. it was killed while
                 // the notification lingered). Clean up directly instead of
                 // starting the foreground service, which would crash because
                 // a stop command never calls startForeground().
-                AlarmStorage(context).unsaveAlarm(id)
+                storage.unsaveAlarm(id)
                 // The ongoing notification is not owned by a foreground service
                 // here, so it must be cancelled explicitly or it lingers.
                 NotificationHandler(context).cancelNotification(id)
@@ -66,6 +75,10 @@ class AlarmReceiver : BroadcastReceiver() {
         // Defer the alarm from the notification's snooze action.
         if (intent.action == ACTION_ALARM_SNOOZE) {
             val id = intent.getIntExtra("id", 0)
+            if (id == 0) {
+                Log.w(TAG, "Ignoring snooze command with invalid alarm id 0.")
+                return
+            }
             Log.d(TAG, "Received snooze alarm command, id: $id")
             // Handled through the coordinator rather than the service, which may
             // have been killed while its notification lingered. Going through
@@ -76,11 +89,21 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        // Start the alarm service to ring the alarm.
+        // Start the alarm service to ring the alarm using trusted local storage.
         val alarmId = intent.getIntExtra("id", 0)
-        scheduleNextYevmiyeOccurrence(context, alarmId, intent)
-        val serviceIntent = Intent(context, AlarmService::class.java)
-        serviceIntent.putExtras(intent)
+        if (alarmId == 0) {
+            Log.w(TAG, "Ignoring ring broadcast with missing alarm id.")
+            return
+        }
+        val storedSettings = AlarmStorage(context).getSavedAlarms().firstOrNull { it.id == alarmId }
+        if (storedSettings == null) {
+            Log.w(TAG, "Ignoring ring broadcast for unstored alarm id: $alarmId")
+            return
+        }
+        scheduleNextYevmiyeOccurrence(context, alarmId, storedSettings)
+        val serviceIntent = Intent(context, AlarmService::class.java).apply {
+            putExtra("id", alarmId)
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Use the alarm id as request code so alarms firing in the same
@@ -107,7 +130,7 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun scheduleNextYevmiyeOccurrence(
         context: Context,
         alarmId: Int,
-        intent: Intent,
+        current: AlarmSettings,
     ) {
         val preferences = context.getSharedPreferences(
             "yevmiye_recurring_alarms",
@@ -126,8 +149,6 @@ class AlarmReceiver : BroadcastReceiver() {
         preferences.edit().putInt("last_ringing_$parentId", alarmId).commit()
 
         try {
-            val json = intent.getStringExtra("alarmSettings") ?: return
-            val current = AlarmSettings.fromJson(json)
             val nextDate = nextWeekday(current.dateTime, current.dateTime.hours, current.dateTime.minutes, repeatDays)
             val savedIds = AlarmStorage(context).getSavedAlarms().map { it.id }.toSet()
             val random = SecureRandom()

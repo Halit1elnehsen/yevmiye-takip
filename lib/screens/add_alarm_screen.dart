@@ -392,14 +392,26 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                           fontSize: 16,
                         ),
                       ),
-                      onPressed: () {
-                        if (widget.alarm!.id != null) {
-                          Provider.of<AlarmProvider>(
-                            context,
-                            listen: false,
-                          ).deleteAlarm(widget.alarm!.id!);
-                          Navigator.pop(context);
+                      onPressed: () async {
+                        if (widget.alarm!.id == null) return;
+                        final navigator = Navigator.of(context);
+                        final messenger = ScaffoldMessenger.of(context);
+                        final ok = await Provider.of<AlarmProvider>(
+                          context,
+                          listen: false,
+                        ).deleteAlarm(widget.alarm!.id!);
+                        if (!mounted) return;
+                        if (!ok) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                locProv.translate('operation_failed'),
+                              ),
+                            ),
+                          );
+                          return;
                         }
+                        navigator.pop();
                       },
                     ),
                     const SizedBox(height: 30),
@@ -454,6 +466,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
             RingtonePickerScreen(currentRingtonePath: _ringtonePath),
       ),
     );
+    if (!mounted) return;
 
     if (result != null && result is Map<String, String>) {
       setState(() {
@@ -501,20 +514,21 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
           );
 
     if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
     if (!saved) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
             content: Text(localization.translate('alarm_permission_required'))),
       );
       return;
     }
 
-    Navigator.pop(context);
     if (kIsWeb) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text(localization.translate('alarm_mobile_only'))),
       );
     }
+    Navigator.pop(context);
   }
 
   Future<String?> _persistRingtone() async {

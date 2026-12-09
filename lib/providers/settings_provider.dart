@@ -22,8 +22,14 @@ class SettingsProvider extends ChangeNotifier {
           await DatabaseHelper.instance.getSetting('notification_enabled');
       final darkModeStr = await DatabaseHelper.instance.getSetting('dark_mode');
 
-      if (hourStr != null) _notificationHour = int.parse(hourStr);
-      if (minStr != null) _notificationMinute = int.parse(minStr);
+      if (hourStr != null) {
+        final parsed = int.tryParse(hourStr);
+        if (parsed != null) _notificationHour = parsed.clamp(0, 23);
+      }
+      if (minStr != null) {
+        final parsed = int.tryParse(minStr);
+        if (parsed != null) _notificationMinute = parsed.clamp(0, 59);
+      }
       if (enabledStr != null) _notificationsEnabled = enabledStr == '1';
       if (darkModeStr != null) _darkModeEnabled = darkModeStr == '1';
 

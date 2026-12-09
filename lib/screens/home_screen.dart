@@ -32,18 +32,21 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Provider.of<WorkerProvider>(context, listen: false).loadWorkers();
-      await Provider.of<RecordProvider>(
-        context,
-        listen: false,
-      ).loadRecordsByDate(_todayDateStr);
+      if (!mounted) return;
+      final workerProvider =
+          Provider.of<WorkerProvider>(context, listen: false);
+      final recordProvider =
+          Provider.of<RecordProvider>(context, listen: false);
       final localization = Provider.of<LocalizationProvider>(
         context,
         listen: false,
       );
+      final alarmProvider = Provider.of<AlarmProvider>(context, listen: false);
+
+      await workerProvider.loadWorkers();
+      await recordProvider.loadRecordsByDate(_todayDateStr);
       await localization.initialized;
       if (!mounted) return;
-      final alarmProvider = Provider.of<AlarmProvider>(context, listen: false);
       await alarmProvider.loadAlarms(
         title: localization.translate('alarm_notification_title'),
         body: localization.translate('alarm_notification_body'),
@@ -115,16 +118,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           IconButton(
             icon: const Icon(Icons.tune_rounded),
-            onPressed: () {
-              Navigator.push(
+            onPressed: () async {
+              final workerProvider =
+                  Provider.of<WorkerProvider>(context, listen: false);
+              await Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              ).then((_) {
-                Provider.of<WorkerProvider>(
-                  context,
-                  listen: false,
-                ).loadWorkers();
-              });
+              );
+              if (!mounted) return;
+              await workerProvider.loadWorkers();
             },
             tooltip: context.watch<LocalizationProvider>().translate(
                   'settings',
@@ -352,18 +354,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       todaysRecord: todaysRecord,
                       onTap: () => _showWorkerDetailDialog(worker),
                       onQuickWage: () async {
-                        await recordProv.updateRecordStatus(
+                        final messenger = ScaffoldMessenger.of(context);
+                        final loc = context.read<LocalizationProvider>();
+                        final ok = await recordProv.updateRecordStatus(
                           worker,
                           WorkStatus.completed,
                           date: _todayDateStr,
                         );
+                        if (!ok) {
+                          if (!mounted) return;
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(loc.translate('operation_failed')),
+                            ),
+                          );
+                          return;
+                        }
                         await recordProv.loadRecordsByDate(_todayDateStr);
-                        workerProv.loadWorkers();
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        await workerProv.loadWorkers();
+                        if (!mounted) return;
+                        messenger.showSnackBar(
                           SnackBar(
                             content: Text(
-                              context
-                                  .read<LocalizationProvider>()
+                              loc
                                   .translate('wage_added_success')
                                   .replaceAll('{name}', worker.name),
                             ),
@@ -394,22 +407,24 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _navigateToAddWorker() {
-    Navigator.push(
+  Future<void> _navigateToAddWorker() async {
+    final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const AddWorkerScreen()),
-    ).then((_) {
-      Provider.of<WorkerProvider>(context, listen: false).loadWorkers();
-    });
+    );
+    if (!mounted) return;
+    await workerProvider.loadWorkers();
   }
 
-  void _navigateToEditWorker(Worker worker) {
-    Navigator.push(
+  Future<void> _navigateToEditWorker(Worker worker) async {
+    final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => AddWorkerScreen(worker: worker)),
-    ).then((_) {
-      Provider.of<WorkerProvider>(context, listen: false).loadWorkers();
-    });
+    );
+    if (!mounted) return;
+    await workerProvider.loadWorkers();
   }
 
   Future<void> _confirmResetAllWages() async {

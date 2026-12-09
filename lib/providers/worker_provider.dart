@@ -23,30 +23,38 @@ class WorkerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> addWorker(Worker worker) async {
+  Future<bool> addWorker(Worker worker) async {
     try {
       await DatabaseHelper.instance.insertWorker(worker);
       await loadWorkers();
+      return true;
     } catch (e) {
       debugPrint('Worker add error: $e');
+      return false;
     }
   }
 
-  Future<void> updateWorker(Worker worker) async {
+  Future<bool> updateWorker(Worker worker) async {
     try {
-      await DatabaseHelper.instance.updateWorker(worker);
+      final updated = await DatabaseHelper.instance.updateWorker(worker);
+      if (updated <= 0) return false;
       await loadWorkers();
+      return true;
     } catch (e) {
       debugPrint('Worker update error: $e');
+      return false;
     }
   }
 
-  Future<void> deleteWorker(int id) async {
+  Future<bool> deleteWorker(int id) async {
     try {
-      await DatabaseHelper.instance.deleteWorker(id);
+      final deleted = await DatabaseHelper.instance.deleteWorker(id);
+      if (deleted <= 0) return false;
       await loadWorkers();
+      return true;
     } catch (e) {
       debugPrint('Worker delete error: $e');
+      return false;
     }
   }
 

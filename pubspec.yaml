@@ -11,7 +11,6 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  sqflite: ^2.3.0
   sqflite_common_ffi_web: ^0.4.5
   path: ^1.8.3
   provider: ^6.1.1
@@ -21,6 +20,8 @@ dependencies:
   file_picker: ^8.1.4
   alarm: ^5.10.0
   just_audio: ^0.10.6
+  sqflite_sqlcipher: ^3.4.1
+  flutter_secure_storage: ^10.3.4
 
 dependency_overrides:
   alarm:

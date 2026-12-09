@@ -1,33 +1,165 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:yevmiye_takip/models/worker.dart';
-import 'package:yevmiye_takip/models/daily_record.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 import 'package:yevmiye_takip/models/alarm.dart';
+import 'package:yevmiye_takip/models/daily_record.dart';
+import 'package:yevmiye_takip/models/worker.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
+  static Future<Database>? _initializingDb;
+
+  static const String _dbFileName = 'yevmiye_takip.db';
+  static const String _secureKeyName = 'yevmiye_db_key_v1';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: false),
+  );
 
   DatabaseHelper._init();
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('yevmiye_takip.db');
-    return _database!;
+    _initializingDb ??= _initDB(_dbFileName).then((db) {
+      _database = db;
+      return db;
+    }).whenComplete(() {
+      _initializingDb = null;
+    });
+    return _initializingDb!;
   }
 
   Future<Database> _initDB(String filePath) async {
+    if (kIsWeb) {
+      final dbPath = await databaseFactoryFfiWeb.getDatabasesPath();
+      final path = join(dbPath, filePath);
+      return databaseFactoryFfiWeb.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 5,
+          onCreate: _createDB,
+          onUpgrade: _onUpgrade,
+          onConfigure: _onConfigure,
+          onOpen: _onOpen,
+        ),
+      );
+    }
+
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
+    final encryptionKey = await _getOrCreateEncryptionKey();
 
-    return await openDatabase(
+    await _migratePlaintextIfNeeded(path, encryptionKey);
+
+    return openDatabase(
       path,
+      password: encryptionKey,
       version: 5,
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
       onConfigure: _onConfigure,
+      onOpen: _onOpen,
     );
+  }
+
+  Future<String> _getOrCreateEncryptionKey() async {
+    final existing = await _secureStorage.read(key: _secureKeyName);
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    final key = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    await _secureStorage.write(key: _secureKeyName, value: key);
+    return key;
+  }
+
+  Future<void> _migratePlaintextIfNeeded(String path, String key) async {
+    final dbFile = File(path);
+    if (!await dbFile.exists()) return;
+
+    final isPlaintext = await _isPlaintextSqlite(dbFile);
+    if (!isPlaintext) return;
+
+    final tempEncryptedPath = '$path.enc_tmp';
+    final tempFile = File(tempEncryptedPath);
+    if (await tempFile.exists()) {
+      await tempFile.delete();
+    }
+
+    final plainDb = await openDatabase(path);
+    try {
+      final versionRows = await plainDb.rawQuery('PRAGMA user_version');
+      final userVersion = (versionRows.isNotEmpty
+              ? (versionRows.first.values.first as num?)?.toInt()
+              : null) ??
+          5;
+
+      await plainDb.execute(
+        'ATTACH DATABASE ? AS encrypted KEY ?;',
+        [tempEncryptedPath, key],
+      );
+      await plainDb.rawQuery("SELECT sqlcipher_export('encrypted')");
+      await plainDb.execute('PRAGMA encrypted.user_version = $userVersion');
+      await plainDb.execute('DETACH DATABASE encrypted');
+    } finally {
+      await plainDb.close();
+    }
+
+    for (final suffix in ['-wal', '-shm', '-journal']) {
+      final sidecar = File('$path$suffix');
+      if (await sidecar.exists()) {
+        await sidecar.delete();
+      }
+    }
+
+    await dbFile.delete();
+    await tempFile.rename(path);
+  }
+
+  Future<bool> _isPlaintextSqlite(File file) async {
+    try {
+      final length = await file.length();
+      if (length < 16) return false;
+      final headerBytes = await file.openRead(0, 16).first;
+      const expectedHeader = 'SQLite format 3\u0000';
+      return utf8.decode(headerBytes, allowMalformed: true) == expectedHeader;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _onOpen(Database db) async {
+    try {
+      if (!kIsWeb) {
+        final check = await db.rawQuery('PRAGMA quick_check');
+        final status = check.isNotEmpty
+            ? check.first.values.first?.toString().toLowerCase()
+            : null;
+        if (status != 'ok') {
+          debugPrint('Database integrity check warning: $check');
+        }
+      }
+      final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table'",
+      );
+      final tableNames =
+          tables.map((row) => row['name']?.toString()).whereType<String>().toSet();
+      const requiredTables = {'workers', 'daily_records', 'settings', 'alarms'};
+      if (!tableNames.containsAll(requiredTables)) {
+        debugPrint('Missing expected tables in schema: ${requiredTables.difference(tableNames)}');
+      }
+    } catch (e) {
+      debugPrint('Schema verification warning: $e');
+    }
   }
 
   Future _onConfigure(Database db) async {

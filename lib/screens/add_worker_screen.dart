@@ -153,45 +153,56 @@ class _AddWorkerScreenState extends State<AddWorkerScreen> {
     );
   }
 
-  void _saveForm() {
-    if (_formKey.currentState!.validate()) {
-      final name = _nameController.text.trim();
-      final phone = _phoneController.text.trim();
-      final dailyWage = double.parse(_wageController.text);
+  Future<void> _saveForm() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final dailyWage = double.parse(_wageController.text);
 
-      if (isEditMode) {
-        final updatedWorker = widget.worker!.copyWith(
-          name: name,
-          phone: phone.isNotEmpty ? phone : null,
-          dailyWage: dailyWage,
-          isActive: _isActive,
-        );
-        workerProvider.updateWorker(updatedWorker);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.read<LocalizationProvider>().translate('worker_updated'))),
-        );
-      } else {
-        final newWorker = Worker(
-          name: name,
-          phone: phone.isNotEmpty ? phone : null,
-          dailyWage: dailyWage,
-        );
-        workerProvider.addWorker(newWorker);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.read<LocalizationProvider>().translate('worker_added'))),
-        );
-      }
+    final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
+    final loc = context.read<LocalizationProvider>();
+    final messenger = ScaffoldMessenger.of(context);
 
-      Navigator.pop(context);
+    final bool ok;
+    final String successKey;
+    if (isEditMode) {
+      final updatedWorker = widget.worker!.copyWith(
+        name: name,
+        phone: phone.isNotEmpty ? phone : null,
+        dailyWage: dailyWage,
+        isActive: _isActive,
+      );
+      ok = await workerProvider.updateWorker(updatedWorker);
+      successKey = 'worker_updated';
+    } else {
+      final newWorker = Worker(
+        name: name,
+        phone: phone.isNotEmpty ? phone : null,
+        dailyWage: dailyWage,
+      );
+      ok = await workerProvider.addWorker(newWorker);
+      successKey = 'worker_added';
     }
+
+    if (!mounted) return;
+    if (!ok) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(loc.translate('operation_failed'))),
+      );
+      return;
+    }
+
+    messenger.showSnackBar(
+      SnackBar(content: Text(loc.translate(successKey))),
+    );
+    Navigator.pop(context);
   }
 
   void _showDeleteConfirmDialog() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           title: Text(context.read<LocalizationProvider>().translate('delete_worker')),
           content: Text(
@@ -199,18 +210,30 @@ class _AddWorkerScreenState extends State<AddWorkerScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: Text(context.read<LocalizationProvider>().translate('cancel')),
             ),
             ElevatedButton(
-              onPressed: () {
-                final workerProvider = Provider.of<WorkerProvider>(context, listen: false);
-                workerProvider.deleteWorker(widget.worker!.id!);
-                Navigator.pop(context); // Dialog kapat
-                Navigator.pop(context); // Ekranı kapat
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(context.read<LocalizationProvider>().translate('worker_deleted'))),
+              onPressed: () async {
+                final workerProvider =
+                    Provider.of<WorkerProvider>(context, listen: false);
+                final loc = context.read<LocalizationProvider>();
+                final messenger = ScaffoldMessenger.of(context);
+                final ok = await workerProvider.deleteWorker(widget.worker!.id!);
+                if (!mounted) return;
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext); // Dialog kapat
+                }
+                if (!ok) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(loc.translate('operation_failed'))),
+                  );
+                  return;
+                }
+                messenger.showSnackBar(
+                  SnackBar(content: Text(loc.translate('worker_deleted'))),
                 );
+                Navigator.pop(context); // Ekranı kapat
               },
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE74C3C)),
               child: Text(context.read<LocalizationProvider>().translate('yes_delete')),

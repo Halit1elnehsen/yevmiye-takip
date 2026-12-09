@@ -217,6 +217,7 @@ class LocalizationProvider with ChangeNotifier {
       'snooze_alarm': '10 Dk Ertele',
       'am_format': 'ÖÖ',
       'pm_format': 'ÖS',
+      'operation_failed': 'İşlem kaydedilemedi. Tekrar deneyin.',
     },
     'en': {
       'app_title': 'Wage Tracker',
@@ -355,6 +356,7 @@ class LocalizationProvider with ChangeNotifier {
       'snooze_alarm': 'Snooze 10m',
       'am_format': 'AM',
       'pm_format': 'PM',
+      'operation_failed': 'Operation could not be saved. Please try again.',
     },
     'ar': {
       'app_title': 'تتبع اليومية',
@@ -493,6 +495,7 @@ class LocalizationProvider with ChangeNotifier {
       'snooze_alarm': 'غفوة ١٠ دقائق',
       'am_format': 'ص',
       'pm_format': 'م',
+      'operation_failed': 'تعذر حفظ العملية. حاول مرة أخرى.',
     },
   };
 }

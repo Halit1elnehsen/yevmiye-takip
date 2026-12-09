@@ -169,8 +169,20 @@ class _DailyTrackingScreenState extends State<DailyTrackingScreen> {
                       worker: worker,
                       record: record,
                       onStatusChanged: (status) async {
-                        await recordProv.updateRecordStatus(worker, status);
-                        workerProv.loadWorkers();
+                        final messenger = ScaffoldMessenger.of(context);
+                        final loc = context.read<LocalizationProvider>();
+                        final ok =
+                            await recordProv.updateRecordStatus(worker, status);
+                        if (!mounted) return;
+                        if (!ok) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(loc.translate('operation_failed')),
+                            ),
+                          );
+                          return;
+                        }
+                        await workerProv.loadWorkers();
                       },
                     );
                   },
@@ -265,17 +277,31 @@ class _DailyTrackingScreenState extends State<DailyTrackingScreen> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 onPressed: () async {
-                                  await recordProv.undoMarkAll(activeWorkers);
-                                  workerProv.loadWorkers();
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  final loc =
+                                      context.read<LocalizationProvider>();
+                                  final ok = await recordProv
+                                      .undoMarkAll(activeWorkers);
+                                  await workerProv.loadWorkers();
+                                  if (!mounted) return;
+                                  if (!ok) {
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          loc.translate('operation_failed'),
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
                                   setState(() {
                                     _showUndoButton = false;
                                   });
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  messenger.showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        context
-                                            .read<LocalizationProvider>()
-                                            .translate('wages_undone'),
+                                        loc.translate('wages_undone'),
                                       ),
                                     ),
                                   );
@@ -293,20 +319,32 @@ class _DailyTrackingScreenState extends State<DailyTrackingScreen> {
                           Expanded(
                             child: ElevatedButton.icon(
                               onPressed: () async {
-                                await recordProv
+                                final messenger = ScaffoldMessenger.of(context);
+                                final loc =
+                                    context.read<LocalizationProvider>();
+                                final ok = await recordProv
                                     .markAllAsCompleted(activeWorkers);
-                                workerProv.loadWorkers();
+                                await workerProv.loadWorkers();
+                                if (!mounted) return;
+                                if (!ok) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        loc.translate('operation_failed'),
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
                                 setState(() {
                                   _showUndoButton = true;
                                 });
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      context
-                                          .read<LocalizationProvider>()
-                                          .translate(
-                                            'remaining_completed_success',
-                                          ),
+                                      loc.translate(
+                                        'remaining_completed_success',
+                                      ),
                                     ),
                                   ),
                                 );

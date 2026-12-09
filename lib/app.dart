@@ -49,9 +49,13 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
       currentContext,
       listen: false,
     );
+    final alarmProvider = Provider.of<AlarmProvider>(
+      currentContext,
+      listen: false,
+    );
     await localization.initialized;
-    await Provider.of<AlarmProvider>(currentContext, listen: false)
-        .handleAlarmRinging(
+    if (!mounted) return;
+    await alarmProvider.handleAlarmRinging(
       alarmSettings,
       title: localization.translate('alarm_notification_title'),
       body: localization.translate('alarm_notification_body'),

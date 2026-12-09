@@ -1,20 +1,80 @@
 package com.yevmiye.yevmiye_takip
 
-import io.flutter.embedding.android.FlutterActivity
-import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
-import android.content.Intent
+import android.app.Activity
 import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
-import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
+import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
-class MainActivity: FlutterActivity() {
-    private val CHANNEL = "com.yevmiye/ringtone"
+class MainActivity : FlutterFragmentActivity() {
+    private val channel = "com.yevmiye/ringtone"
     private var pendingResult: MethodChannel.Result? = null
+    private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
+    private val pickMusicLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { activityResult ->
+        val callback = pendingResult
+        pendingResult = null
+        if (callback == null) return@registerForActivityResult
+
+        if (activityResult.resultCode != Activity.RESULT_OK) {
+            callback.success(null)
+            return@registerForActivityResult
+        }
+
+        val uri: Uri? = activityResult.data?.data
+        if (uri == null) {
+            callback.success(null)
+            return@registerForActivityResult
+        }
+
+        ioExecutor.execute {
+            try {
+                var name = "Özel Müzik"
+                contentResolver.query(
+                    uri,
+                    arrayOf(MediaStore.Audio.Media.DISPLAY_NAME),
+                    null,
+                    null,
+                    null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIndex = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+                        if (nameIndex != -1) {
+                            name = cursor.getString(nameIndex) ?: name
+                        }
+                    }
+                }
+
+                val extension = name.substringAfterLast('.', "audio")
+                    .replace(Regex("[^A-Za-z0-9]"), "")
+                    .ifBlank { "audio" }
+                val directory = File(filesDir, "alarm_sounds").apply { mkdirs() }
+                val file = File(directory, "${UUID.randomUUID()}.$extension")
+                val inputStream = contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Ses dosyası okunamadı")
+                inputStream.use { input ->
+                    file.outputStream().use { output -> input.copyTo(output) }
+                }
+
+                val resultMap = mapOf("path" to file.absolutePath, "name" to name)
+                runOnUiThread { callback.success(resultMap) }
+            } catch (e: Exception) {
+                runOnUiThread { callback.error("ERROR", e.message, null) }
+            }
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -76,54 +136,29 @@ class MainActivity: FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channel).setMethodCallHandler { call, result ->
             if (call.method == "pickMusic") {
+                if (pendingResult != null) {
+                    result.error("BUSY", "Another ringtone selection is already in progress", null)
+                    return@setMethodCallHandler
+                }
                 pendingResult = result
                 val intent = Intent(Intent.ACTION_PICK, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)
-                startActivityForResult(intent, 1001)
+                try {
+                    pickMusicLauncher.launch(intent)
+                } catch (e: Exception) {
+                    pendingResult = null
+                    result.error("ERROR", e.message, null)
+                }
             } else {
                 result.notImplemented()
             }
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1001 && resultCode == RESULT_OK && data != null) {
-            val uri: Uri? = data.data
-            if (uri != null) {
-                try {
-                    var name = "Özel Müzik"
-                    val cursor = contentResolver.query(uri, arrayOf(MediaStore.Audio.Media.DISPLAY_NAME), null, null, null)
-                    if (cursor != null && cursor.moveToFirst()) {
-                        val nameIndex = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
-                        if (nameIndex != -1) {
-                            name = cursor.getString(nameIndex)
-                        }
-                        cursor.close()
-                    }
-
-                    val extension = name.substringAfterLast('.', "audio")
-                        .replace(Regex("[^A-Za-z0-9]"), "")
-                        .ifBlank { "audio" }
-                    val directory = File(filesDir, "alarm_sounds").apply { mkdirs() }
-                    val file = File(directory, "${UUID.randomUUID()}.$extension")
-                    val inputStream = contentResolver.openInputStream(uri)
-                        ?: throw IllegalStateException("Ses dosyası okunamadı")
-                    inputStream.use { input ->
-                        file.outputStream().use { output -> input.copyTo(output) }
-                    }
-                    
-                    val resultMap = mapOf("path" to file.absolutePath, "name" to name)
-                    pendingResult?.success(resultMap)
-                } catch (e: Exception) {
-                    pendingResult?.error("ERROR", e.message, null)
-                }
-            } else {
-                pendingResult?.success(null)
-            }
-        } else if (requestCode == 1001) {
-            pendingResult?.success(null)
-        }
+    override fun onDestroy() {
+        pendingResult = null
+        ioExecutor.shutdownNow()
+        super.onDestroy()
     }
 }
