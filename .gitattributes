@@ -5,3 +5,4 @@ vendor/** linguist-vendored
 ios/** linguist-vendored
 **/*.g.dart linguist-generated=true
 **/GeneratedPluginRegistrant.* linguist-generated=true
+# istatistik yenileme
