@@ -4,7 +4,7 @@
 
 Yevmiye Takip, Flutter ile geliştirilmiş ve verileri cihazda saklayan bir uygulamadır. Çalışanları ekleyip düzenleyebilir, gün gün tam gün / yarım gün / gelmedi kaydı tutabilir ve günlük toplamları görebilirsin.
 
-[Web önizlemesini aç](https://halidenehsen.netlify.app/previews/yevmiye-takip/) · [Portfolyo](https://halidenehsen.netlify.app/) · [GitHub deposu](https://github.com/Halit1elnehsen/yevmiye-takip)
+[Portfolyo](https://halidenehsen.netlify.app/) · [GitHub deposu](https://github.com/Halit1elnehsen/yevmiye-takip)
 
 ## Arayüz
 
