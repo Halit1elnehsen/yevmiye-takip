@@ -8,7 +8,7 @@ import 'package:yevmiye_takip/providers/localization_provider.dart';
 class AddWorkerScreen extends StatefulWidget {
   final Worker? worker;
 
-  const AddWorkerScreen({Key? key, this.worker}) : super(key: key);
+  const AddWorkerScreen({super.key, this.worker});
 
   @override
   State<AddWorkerScreen> createState() => _AddWorkerScreenState();
@@ -116,7 +116,7 @@ class _AddWorkerScreenState extends State<AddWorkerScreen> {
                     title: Text(context.watch<LocalizationProvider>().translate('is_active_question')),
                     subtitle: Text(context.watch<LocalizationProvider>().translate('is_active_desc')),
                     value: _isActive,
-                    activeColor: Theme.of(context).primaryColor,
+                    activeThumbColor: Theme.of(context).primaryColor,
                     onChanged: (val) {
                       setState(() {
                         _isActive = val;

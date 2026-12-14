@@ -8,7 +8,7 @@ import 'package:yevmiye_takip/providers/localization_provider.dart';
 import 'package:yevmiye_takip/theme/app_theme.dart';
 
 class DailyTrackingScreen extends StatefulWidget {
-  const DailyTrackingScreen({Key? key}) : super(key: key);
+  const DailyTrackingScreen({super.key});
 
   @override
   State<DailyTrackingScreen> createState() => _DailyTrackingScreenState();
@@ -237,7 +237,7 @@ class _DailyTrackingScreenState extends State<DailyTrackingScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 '$count / ${activeWorkers.length} ${context.watch<LocalizationProvider>().translate('person')}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),

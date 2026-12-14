@@ -12,11 +12,11 @@ class DailyRecordTile extends StatelessWidget {
   final Function(WorkStatus) onStatusChanged;
 
   const DailyRecordTile({
-    Key? key,
+    super.key,
     required this.worker,
     required this.record,
     required this.onStatusChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

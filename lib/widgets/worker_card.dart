@@ -14,13 +14,13 @@ class WorkerCard extends StatelessWidget {
   final VoidCallback onEdit;
 
   const WorkerCard({
-    Key? key,
+    super.key,
     required this.worker,
     required this.todaysRecord,
     required this.onTap,
     required this.onQuickWage,
     required this.onEdit,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +65,7 @@ class WorkerCard extends StatelessWidget {
                           worker.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),

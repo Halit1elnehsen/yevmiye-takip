@@ -121,7 +121,7 @@ class LocalizationProvider with ChangeNotifier {
       'arabic': 'العربية',
       'alarm_add': 'Alarm Ekle',
       'alarm_permission_required':
-          'Alarm için bildirim, tam zamanlı alarm ve tam ekran izinlerini açın.',
+          'Alarm için bildirim ve tam zamanlı alarm izinlerini açın.',
       'alarm_ringing': 'YEVMİYE ZAMANI',
       'alarm_mobile_only':
           'Alarmlar mobil uygulamada çalışır; web sürümü alarm çalmaz.',
@@ -260,7 +260,7 @@ class LocalizationProvider with ChangeNotifier {
       'arabic': 'العربية',
       'alarm_add': 'Add Alarm',
       'alarm_permission_required':
-          'Allow notifications, exact alarms, and full-screen alarms to continue.',
+          'Allow notifications and exact alarms to continue.',
       'alarm_ringing': 'WAGE REMINDER',
       'alarm_mobile_only':
           'Alarms run in the mobile app; the web version cannot ring.',
@@ -399,7 +399,7 @@ class LocalizationProvider with ChangeNotifier {
       'arabic': 'العربية',
       'alarm_add': 'إضافة منبه',
       'alarm_permission_required':
-          'اسمح بالإشعارات والمنبهات الدقيقة وظهور المنبه بملء الشاشة.',
+          'اسمح بالإشعارات والمنبهات الدقيقة للمتابعة.',
       'alarm_ringing': 'حان وقت الأجور',
       'alarm_mobile_only':
           'تعمل المنبهات في تطبيق الهاتف؛ نسخة الويب لا تصدر صوتًا.',

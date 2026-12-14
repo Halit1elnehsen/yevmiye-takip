@@ -9,8 +9,6 @@ import 'package:yevmiye_takip/database/database_helper.dart';
 import 'package:yevmiye_takip/models/alarm.dart';
 
 class AlarmProvider with ChangeNotifier {
-  static const _alarmPermissionChannel =
-      MethodChannel('com.yevmiye/alarm_permissions');
   static const _weeklyAlarmChannel = MethodChannel('com.yevmiye/weekly_alarms');
   List<Alarm> _alarms = [];
   bool _isLoading = false;
@@ -27,15 +25,6 @@ class AlarmProvider with ChangeNotifier {
     if (alarm_pkg.Alarm.android) {
       final exactAlarm = await Permission.scheduleExactAlarm.request();
       if (!exactAlarm.isGranted) return false;
-
-      final hasFullScreenPermission = await _alarmPermissionChannel
-              .invokeMethod<bool>('hasFullScreenIntentPermission') ??
-          true;
-      if (!hasFullScreenPermission) {
-        await _alarmPermissionChannel
-            .invokeMethod<void>('openFullScreenIntentSettings');
-        return false;
-      }
     }
     return true;
   }
@@ -321,7 +310,7 @@ class AlarmProvider with ChangeNotifier {
       ),
       androidSnoozeDuration: const Duration(minutes: 10),
       warningNotificationOnKill: true,
-      androidFullScreenIntent: true,
+      androidFullScreenIntent: false,
     );
     await alarm_pkg.Alarm.set(alarmSettings: settings);
   }
@@ -332,7 +321,9 @@ class AlarmProvider with ChangeNotifier {
       final date = DateTime(after.year, after.month, after.day + offset,
           alarm.hour, alarm.minute);
       if (alarm.repeatDays.isNotEmpty &&
-          !alarm.repeatDays.contains(date.weekday)) continue;
+          !alarm.repeatDays.contains(date.weekday)) {
+        continue;
+      }
       if (date.isAfter(after)) return date;
     }
     // A nonempty repeat set always yields a date within seven days.

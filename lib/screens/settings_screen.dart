@@ -25,14 +25,20 @@ class SettingsScreen extends StatelessWidget {
           _buildSectionHeader(
               localization.translate('language'), Icons.language),
           Card(
-            child: Column(
-              children: [
-                _languageOption(context, localization, 'tr', 'turkish'),
-                const Divider(height: 1),
-                _languageOption(context, localization, 'en', 'english'),
-                const Divider(height: 1),
-                _languageOption(context, localization, 'ar', 'arabic'),
-              ],
+            child: RadioGroup<String>(
+              groupValue: localization.currentLanguage,
+              onChanged: (value) {
+                if (value != null) _changeLanguage(context, localization, value);
+              },
+              child: Column(
+                children: [
+                  _languageOption(localization, 'tr', 'turkish'),
+                  const Divider(height: 1),
+                  _languageOption(localization, 'en', 'english'),
+                  const Divider(height: 1),
+                  _languageOption(localization, 'ar', 'arabic'),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -48,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text(localization.translate('dark_mode_desc')),
               value: settings.darkModeEnabled,
               onChanged: settings.setDarkModeEnabled,
-              activeColor: AppTheme.accent,
+              activeThumbColor: AppTheme.accent,
             ),
           ),
           const SizedBox(height: 16),
@@ -65,7 +71,6 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Widget _languageOption(
-    BuildContext context,
     LocalizationProvider localization,
     String code,
     String label,
@@ -73,11 +78,7 @@ class SettingsScreen extends StatelessWidget {
     return RadioListTile<String>(
       title: Text(localization.translate(label)),
       value: code,
-      groupValue: localization.currentLanguage,
       activeColor: AppTheme.accent,
-      onChanged: (value) {
-        if (value != null) _changeLanguage(context, localization, value);
-      },
     );
   }
 

@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:provider/provider.dart';
-import 'package:yevmiye_takip/providers/localization_provider.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:provider/provider.dart';
+import 'package:yevmiye_takip/providers/localization_provider.dart';
 
 class RingtonePickerScreen extends StatefulWidget {
   final String? currentRingtonePath;
-  
-  const RingtonePickerScreen({Key? key, this.currentRingtonePath}) : super(key: key);
+
+  const RingtonePickerScreen({super.key, this.currentRingtonePath});
 
   @override
   State<RingtonePickerScreen> createState() => _RingtonePickerScreenState();
@@ -24,7 +24,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
 
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  // Kullanıcının seçtiği özel ses (Şu an tek bir ses tutuluyor, veritabanına genişletilebilir)
+  // Kullanıcının seçtiği özel ses
   Map<String, String>? _myRingtone;
 
   @override
@@ -44,48 +44,6 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
 
   // MethodChannel for native Music Picker
   static const platform = MethodChannel('com.yevmiye/ringtone');
-
-  Future<void> _showPickerOptions(BuildContext context) async {
-    final locProv = Provider.of<LocalizationProvider>(context, listen: false);
-    
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF16213E),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 16),
-              Text(locProv.translate('ringtones_title'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: const Icon(Icons.music_note, color: Color(0xFFFF6B35), size: 30),
-                title: Text(locProv.translate('from_music_app') ?? 'Müzik Uygulamasından', style: const TextStyle(color: Colors.white, fontSize: 18)),
-                subtitle: Text(locProv.translate('from_music_app_desc') ?? 'Telefondaki müziklerden seç', style: const TextStyle(color: Colors.grey)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickMusicNative();
-                },
-              ),
-              const Divider(color: Colors.grey),
-              ListTile(
-                leading: const Icon(Icons.folder, color: Color(0xFFF1C40F), size: 30),
-                title: Text(locProv.translate('from_file_manager') ?? 'Dosya Yöneticisinden', style: const TextStyle(color: Colors.white, fontSize: 18)),
-                subtitle: Text(locProv.translate('from_file_manager_desc') ?? 'Dosyalar uygulamasından seç', style: const TextStyle(color: Colors.grey)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickAudioFile();
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   Future<void> _pickMusicNative() async {
     try {
@@ -120,7 +78,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
       if (result != null && result.files.single.path != null) {
         final path = result.files.single.path!;
         final name = result.files.single.name;
-        
+
         setState(() {
           _myRingtone = {'name': name, 'path': path, 'duration': 'Dosya'};
         });
@@ -142,7 +100,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
   Widget build(BuildContext context) {
     final locProv = Provider.of<LocalizationProvider>(context);
     return Scaffold(
-      backgroundColor: Colors.black, // MIUI tasarımı için simsiyah arka plan
+      backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
@@ -150,13 +108,10 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(locProv.translate('ringtones_title'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.white),
-            onPressed: () {},
-          ),
-        ],
+        title: Text(
+          locProv.translate('ringtones_title'),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
       ),
       body: CustomScrollView(
         slivers: [
@@ -166,7 +121,6 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Banner veya Büyük Seçenekler
                   Row(
                     children: [
                       Expanded(
@@ -184,7 +138,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFF6B35).withOpacity(0.2),
+                                    color: const Color(0xFFFF6B35).withValues(alpha: 0.2),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(Icons.music_note, color: Color(0xFFFF6B35)),
@@ -192,8 +146,12 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
-                                    locProv.translate('from_music_app') ?? 'Choose local ringtone',
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                                    locProv.translate('from_music_app'),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -217,7 +175,7 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF1C40F).withOpacity(0.2),
+                                    color: const Color(0xFFF1C40F).withValues(alpha: 0.2),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(Icons.folder, color: Color(0xFFF1C40F)),
@@ -225,8 +183,12 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
-                                    locProv.translate('from_file_manager') ?? 'Pre-installed ringtones',
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                                    locProv.translate('from_file_manager'),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -236,17 +198,20 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
                       ),
                     ],
                   ),
-                  
                   const SizedBox(height: 32),
-                  
-                  // Benim Zil Seslerim
-                  Text(locProv.translate('my_ringtones') ?? 'My ringtones', style: const TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.bold)),
+                  Text(
+                    locProv.translate('my_ringtones'),
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                 ],
               ),
             ),
           ),
-          
           if (_myRingtone != null)
             SliverToBoxAdapter(
               child: _buildRingtoneItem(_myRingtone!, locProv),
@@ -255,26 +220,31 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Text(locProv.translate('no_custom_music'), style: TextStyle(color: Colors.grey.shade700, fontStyle: FontStyle.italic)),
+                child: Text(
+                  locProv.translate('no_custom_music'),
+                  style: TextStyle(color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+                ),
               ),
             ),
-            
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(left: 16.0, top: 24.0, bottom: 8.0),
-              child: Text(locProv.translate('system_sounds') ?? 'Alarms', style: const TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.bold)),
+              child: Text(
+                locProv.translate('system_sounds'),
+                style: const TextStyle(
+                  color: Colors.grey,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
-          
           SliverList(
             delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                return _buildRingtoneItem(_defaultRingtones[index], locProv);
-              },
+              (context, index) => _buildRingtoneItem(_defaultRingtones[index], locProv),
               childCount: _defaultRingtones.length,
             ),
           ),
-          
           const SliverToBoxAdapter(child: SizedBox(height: 40)),
         ],
       ),
@@ -282,18 +252,17 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
   }
 
   Widget _buildRingtoneItem(Map<String, String> ringtone, LocalizationProvider locProv) {
-    final bool isSelected = widget.currentRingtonePath == ringtone['path'] || 
-                           (widget.currentRingtonePath == null && ringtone['path'] == 'assets/loud_alarm1.wav');
-    
+    final bool isSelected = widget.currentRingtonePath == ringtone['path'] ||
+        (widget.currentRingtonePath == null && ringtone['path'] == 'assets/loud_alarm1.wav');
+
     return ListTile(
       onTap: () async {
-        // Önizleme için çal
         await _audioPlayer.stop();
         try {
           if (ringtone['path']!.startsWith('assets/')) {
-             await _audioPlayer.setAsset(ringtone['path']!);
+            await _audioPlayer.setAsset(ringtone['path']!);
           } else {
-             await _audioPlayer.setFilePath(ringtone['path']!);
+            await _audioPlayer.setFilePath(ringtone['path']!);
           }
           await _audioPlayer.play();
         } catch (e) {
@@ -312,15 +281,14 @@ class _RingtonePickerScreenState extends State<RingtonePickerScreen> {
       trailing: ElevatedButton(
         onPressed: () => _applyRingtone(ringtone),
         style: ElevatedButton.styleFrom(
-          backgroundColor: isSelected ? const Color(0xFFFF6B35) : const Color(0xFF1E3A5F), // MIUI tarzı koyu mavi
+          backgroundColor: isSelected ? const Color(0xFFFF6B35) : const Color(0xFF1E3A5F),
           foregroundColor: isSelected ? Colors.white : const Color(0xFF64B5F6),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
           minimumSize: const Size(80, 36),
         ),
-        child: Text(isSelected ? (locProv.translate('selected') ?? 'Selected') : (locProv.translate('apply') ?? 'Apply')),
+        child: Text(locProv.translate(isSelected ? 'selected' : 'apply')),
       ),
     );
   }
 }
-

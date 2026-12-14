@@ -12,14 +12,14 @@ class CustomButton extends StatelessWidget {
   final bool isFullWidth;
 
   const CustomButton({
-    Key? key,
+    super.key,
     required this.text,
     this.icon,
     required this.onPressed,
     this.variant = ButtonVariant.primary,
     this.isLoading = false,
     this.isFullWidth = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

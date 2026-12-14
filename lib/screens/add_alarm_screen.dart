@@ -13,7 +13,7 @@ import 'package:yevmiye_takip/theme/app_theme.dart';
 
 class AddAlarmScreen extends StatefulWidget {
   final Alarm? alarm;
-  const AddAlarmScreen({Key? key, this.alarm}) : super(key: key);
+  const AddAlarmScreen({super.key, this.alarm});
 
   @override
   State<AddAlarmScreen> createState() => _AddAlarmScreenState();
@@ -257,7 +257,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: AppTheme.cardBg,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
               ),
               child: ListView(
                 children: [
@@ -340,7 +340,7 @@ class _AddAlarmScreenState extends State<AddAlarmScreen> {
                       ),
                     ),
                     value: _vibrate,
-                    activeColor: AppTheme.accent,
+                    activeThumbColor: AppTheme.accent,
                     onChanged: (val) {
                       setState(() => _vibrate = val);
                     },

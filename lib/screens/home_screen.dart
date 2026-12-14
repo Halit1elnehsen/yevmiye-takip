@@ -16,7 +16,7 @@ import 'package:yevmiye_takip/theme/app_theme.dart';
 import 'package:yevmiye_takip/providers/alarm_provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();

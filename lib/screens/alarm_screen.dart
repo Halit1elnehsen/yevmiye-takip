@@ -262,7 +262,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
               ),
               Switch(
                 value: alarm.isActive,
-                activeColor: Colors.white,
+                activeThumbColor: Colors.white,
                 activeTrackColor: AppTheme.accent,
                 inactiveThumbColor: AppTheme.textMuted,
                 inactiveTrackColor: AppTheme.border,

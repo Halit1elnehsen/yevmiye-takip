@@ -290,12 +290,15 @@ class DatabaseHelper {
       bool isEnabled = false;
 
       for (var map in maps) {
-        if (map['key'] == 'notification_hour')
-          hour = int.tryParse(map['value']) ?? 17;
-        if (map['key'] == 'notification_minute')
-          minute = int.tryParse(map['value']) ?? 0;
-        if (map['key'] == 'notification_enabled')
+        if (map['key'] == 'notification_hour') {
+          hour = int.tryParse(map['value']?.toString() ?? '') ?? 17;
+        }
+        if (map['key'] == 'notification_minute') {
+          minute = int.tryParse(map['value']?.toString() ?? '') ?? 0;
+        }
+        if (map['key'] == 'notification_enabled') {
           isEnabled = map['value'] == '1';
+        }
       }
 
       if (isEnabled) {

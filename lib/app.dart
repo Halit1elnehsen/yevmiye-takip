@@ -1,19 +1,20 @@
+import 'dart:async';
+
+import 'package:alarm/alarm.dart';
+import 'package:alarm/utils/alarm_set.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:yevmiye_takip/providers/localization_provider.dart';
-import 'package:yevmiye_takip/theme/app_theme.dart';
-import 'package:yevmiye_takip/screens/home_screen.dart';
-
-import 'dart:async';
-import 'package:yevmiye_takip/screens/startup_screen.dart';
-import 'package:alarm/alarm.dart';
-import 'package:yevmiye_takip/screens/ringing_screen.dart';
 import 'package:yevmiye_takip/providers/alarm_provider.dart';
+import 'package:yevmiye_takip/providers/localization_provider.dart';
 import 'package:yevmiye_takip/providers/settings_provider.dart';
+import 'package:yevmiye_takip/screens/home_screen.dart';
+import 'package:yevmiye_takip/screens/ringing_screen.dart';
+import 'package:yevmiye_takip/screens/startup_screen.dart';
+import 'package:yevmiye_takip/theme/app_theme.dart';
 
 class YevmiyeTakipApp extends StatefulWidget {
-  const YevmiyeTakipApp({Key? key}) : super(key: key);
+  const YevmiyeTakipApp({super.key});
 
   @override
   State<YevmiyeTakipApp> createState() => _YevmiyeTakipAppState();
@@ -22,27 +23,34 @@ class YevmiyeTakipApp extends StatefulWidget {
 class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
-  StreamSubscription<AlarmSettings>? ringSubscription;
+  StreamSubscription<AlarmSet>? _ringingSubscription;
+  final Set<int> _handledRingingIds = {};
   final Set<int> _openedRingingIds = {};
   bool _showStartupScreen = true;
 
   @override
   void initState() {
     super.initState();
-    ringSubscription = Alarm.ringStream.stream.listen(_handleRingingAlarm);
+    _ringingSubscription = Alarm.ringing.listen(_handleRingingSet);
     Timer(const Duration(milliseconds: 900), () {
       if (mounted) setState(() => _showStartupScreen = false);
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      for (final ringing in Alarm.ringing.value.alarms) {
-        await _handleRingingAlarm(ringing);
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleRingingSet(Alarm.ringing.value);
     });
+  }
+
+  void _handleRingingSet(AlarmSet alarmSet) {
+    final activeIds = alarmSet.alarms.map((a) => a.id).toSet();
+    _handledRingingIds.removeWhere((id) => !activeIds.contains(id));
+    for (final alarm in alarmSet.alarms) {
+      unawaited(_handleRingingAlarm(alarm));
+    }
   }
 
   Future<void> _handleRingingAlarm(AlarmSettings alarmSettings) async {
     final currentContext = navigatorKey.currentContext;
-    if (currentContext == null || !_openedRingingIds.add(alarmSettings.id)) {
+    if (currentContext == null || !_handledRingingIds.add(alarmSettings.id)) {
       return;
     }
     final localization = Provider.of<LocalizationProvider>(
@@ -62,6 +70,15 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
       snooze: localization.translate('snooze_alarm'),
       stop: localization.translate('stop_alarm'),
     );
+
+    // Uygulama arka plandayken veya ekran kapalıyken kullanıcıyı zorla
+    // uygulamaya yönlendirme; yalnızca kullanıcı zaten uygulamanın içindeyse
+    // çalan alarm ekranını göster.
+    final isForeground =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (!isForeground || !_openedRingingIds.add(alarmSettings.id)) {
+      return;
+    }
     navigatorKey.currentState
         ?.push(
           MaterialPageRoute(
@@ -73,7 +90,7 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
 
   @override
   void dispose() {
-    ringSubscription?.cancel();
+    _ringingSubscription?.cancel();
     super.dispose();
   }
 
