@@ -20,7 +20,8 @@ class YevmiyeTakipApp extends StatefulWidget {
   State<YevmiyeTakipApp> createState() => _YevmiyeTakipAppState();
 }
 
-class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
+class _YevmiyeTakipAppState extends State<YevmiyeTakipApp>
+    with WidgetsBindingObserver {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
   StreamSubscription<AlarmSet>? _ringingSubscription;
@@ -31,6 +32,7 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ringingSubscription = Alarm.ringing.listen(_handleRingingSet);
     Timer(const Duration(milliseconds: 900), () {
       if (mounted) setState(() => _showStartupScreen = false);
@@ -38,6 +40,15 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _handleRingingSet(Alarm.ringing.value);
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      for (final alarm in Alarm.ringing.value.alarms) {
+        _openRingingScreenIfForeground(alarm);
+      }
+    }
   }
 
   void _handleRingingSet(AlarmSet alarmSet) {
@@ -70,10 +81,11 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
       snooze: localization.translate('snooze_alarm'),
       stop: localization.translate('stop_alarm'),
     );
+    if (!mounted) return;
+    _openRingingScreenIfForeground(alarmSettings);
+  }
 
-    // Uygulama arka plandayken veya ekran kapalıyken kullanıcıyı zorla
-    // uygulamaya yönlendirme; yalnızca kullanıcı zaten uygulamanın içindeyse
-    // çalan alarm ekranını göster.
+  void _openRingingScreenIfForeground(AlarmSettings alarmSettings) {
     final isForeground =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     if (!isForeground || !_openedRingingIds.add(alarmSettings.id)) {
@@ -90,6 +102,7 @@ class _YevmiyeTakipAppState extends State<YevmiyeTakipApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ringingSubscription?.cancel();
     super.dispose();
   }
